@@ -19,21 +19,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  approve_release:
-    if: github.event_name == 'push'
-    name: Manual Approval
-    runs-on: ubuntu-latest
-
-    environment:
-      name: production-green
-
-    steps:
-      - name: Approval confirmed
-        run: echo "Approved for production release"
-
   build_and_deploy_job:
     if: github.event_name == 'push'
-    needs: approve_release
     runs-on: ubuntu-latest
     name: Build and Deploy Job
 
