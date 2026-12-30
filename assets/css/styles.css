@@ -3138,6 +3138,112 @@ td,
 .focus-bottom > span > span {
   display: inline;
 }
+/* Editable session lengths: keep the active session visible beside saved preferences. */
+.timer-settings-form {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid #e7dff4;
+  border-radius: 12px;
+  background: #ffffffb3;
+  text-align: left;
+}
+.timer-settings-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.timer-settings-form legend {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0;
+  color: #614978;
+  font-size: 12px;
+  font-weight: 650;
+}
+.timer-settings-form legend span {
+  float: right;
+  color: #827191;
+  font-size: 11px;
+  font-weight: 400;
+}
+.timer-duration-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.timer-duration-field {
+  min-width: 0;
+  padding: 8px 5px 5px;
+  border: 1px solid #e2d8f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #705e85;
+  font-size: 11px;
+  text-align: center;
+}
+.timer-duration-field.is-current {
+  border-color: #b19be8;
+  background: #f2ecff;
+  color: #5d3dde;
+}
+.timer-duration-field:focus-within {
+  border-color: var(--purple);
+}
+.timer-duration-field input {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #5a466c;
+  font-size: 23px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+}
+.timer-settings-form fieldset:disabled .timer-duration-field {
+  opacity: 0.6;
+}
+.timer-settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+.timer-defaults-button,
+.timer-save-button {
+  min-height: 36px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.timer-defaults-button {
+  padding-inline: 2px;
+  background: transparent;
+  color: #705e85;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.timer-save-button {
+  border: 1px solid #dfd3f5;
+  background: #eee7fc;
+  color: #5d3dde;
+}
+.timer-save-button:hover:enabled {
+  background: #e3d8fa;
+}
+.timer-settings-hint {
+  margin: 9px 0 0;
+  color: #705e85;
+  font-size: 11px;
+  line-height: 1.5;
+}
 .workspace-intro {
   padding: 22px;
   display: flex;

@@ -484,11 +484,19 @@
   }
 
   function timerCard() {
-    $('#timer-duration').innerHTML = [...new Set([15, 25, 45, 60, timer.minutes])]
-      .sort((a, b) => a - b)
-      .map((m) => `<option value="${m}">${m} min</option>`)
-      .join('');
-    $('#timer-duration').value = timer.minutes;
+    const form = $('#timer-settings-form');
+    for (const key of ['focusMinutes', 'shortBreak', 'longBreak']) {
+      form.elements.namedItem(key).value = state.settings[key];
+    }
+    form.querySelectorAll('[data-duration-kind]').forEach((field) => {
+      field.classList.toggle('is-current', field.dataset.durationKind === timer.kind);
+    });
+    const sessionName = {
+      focus: 'focus',
+      'short-break': 'short break',
+      'long-break': 'long break',
+    }[timer.kind];
+    $('#timer-duration-summary').textContent = `${timer.minutes} min ${sessionName}`;
     $('#timer-kind').value = timer.kind;
     $('#focus-context').innerHTML = contextOptions();
     $('#focus-context').value = timer.taskId
@@ -1313,9 +1321,62 @@
           : timer.kind === 'focus'
             ? 'Start focus session'
             : 'Start break');
-    for (const id of ['timer-duration', 'timer-kind', 'focus-context']) {
+    display.setAttribute(
+      'aria-label',
+      `${$('#timer-kind').selectedOptions[0].text} time remaining`
+    );
+    $('#timer-settings-hint').textContent = timer.running
+      ? 'Pause the timer to edit durations.'
+      : 'Changing the selected session’s length resets its timer.';
+    for (const id of ['timer-settings', 'timer-kind', 'focus-context']) {
       $('#' + id).disabled = timer.running;
     }
+  }
+
+  // Save all three durations together, only resetting a changed current session.
+  async function saveTimerDurations(useDefaults = false) {
+    if (timer.running) {
+      toast('Pause the timer before changing session lengths.');
+      return;
+    }
+    const form = $('#timer-settings-form');
+    if (!useDefaults && !form.reportValidity()) {
+      return;
+    }
+    const settings = useDefaults
+      ? { focusMinutes: 25, shortBreak: 5, longBreak: 15 }
+      : Object.fromEntries(
+          ['focusMinutes', 'shortBreak', 'longBreak'].map((key) => [
+            key,
+            Number(form.elements.namedItem(key).value),
+          ])
+        );
+    const minutes =
+      settings[
+        { focus: 'focusMinutes', 'short-break': 'shortBreak', 'long-break': 'longBreak' }[
+          timer.kind
+        ]
+      ];
+    const operations = [{ type: 'settings:update', settings }];
+    if (minutes !== timer.minutes) {
+      operations.push({
+        type: 'timer:control',
+        action: 'configure',
+        timerId: timer.id,
+        kind: timer.kind,
+        minutes,
+        assignmentId: timer.assignmentId,
+        taskId: timer.taskId,
+      });
+    }
+    $('#timer-settings').disabled = true;
+    await commit(
+      { type: 'batch', operations },
+      useDefaults
+        ? 'Default durations restored: 25, 5, and 15 minutes.'
+        : 'Session durations saved.'
+    );
+    updateTimerUI();
   }
 
   async function tickTimer() {
@@ -1529,6 +1590,8 @@
       });
     } else if (action === 'reset-timer') {
       await commit({ type: 'timer:control', action: 'reset', timerId: timer.id }, 'Timer reset.');
+    } else if (action === 'default-timer-durations') {
+      await saveTimerDurations(true);
     } else if (action === 'load-demo') {
       await commit({ type: 'data:demo' }, 'Sample workspace loaded. Sample records are labeled.');
     } else if (action === 'select-day') {
@@ -1581,7 +1644,7 @@
     } else if (['filter-subject', 'filter-priority', 'filter-sort'].includes(target.id)) {
       filters[target.id.replace('filter-', '')] = target.value;
       renderView(true);
-    } else if (['timer-duration', 'timer-kind', 'focus-context'].includes(target.id)) {
+    } else if (['timer-kind', 'focus-context'].includes(target.id)) {
       const context = $('#focus-context').value,
         [type, id] = context.split(':');
       const kind = $('#timer-kind').value;
@@ -1597,7 +1660,7 @@
               : kind === 'short-break'
                 ? state.settings.shortBreak
                 : state.settings.longBreak
-            : Number($('#timer-duration').value),
+            : timer.minutes,
         assignmentId: type === 'assignment' ? id : null,
         taskId: type === 'task' ? id : null,
       });
@@ -1608,6 +1671,12 @@
       filters.search = event.target.value;
       $('#global-search').value = filters.search;
       renderView(true);
+    }
+  });
+  main.addEventListener('submit', async (event) => {
+    if (event.target.id === 'timer-settings-form') {
+      event.preventDefault();
+      await saveTimerDurations();
     }
   });
   // Assignment save: validate form values and send one update to the repository.

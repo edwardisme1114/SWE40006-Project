@@ -681,21 +681,93 @@
                 <span data-icon="reset"></span>
               </button>
             </div>
-            <div class="focus-bottom">
-              <select
-                id="timer-duration"
-                aria-label="Focus session duration"
+            <form
+              class="timer-settings-form"
+              id="timer-settings-form"
+            >
+              <fieldset id="timer-settings">
+                <legend>
+                  Session lengths
+                  <span>minutes</span>
+                </legend>
+                <div class="timer-duration-grid">
+                  <label
+                    class="timer-duration-field"
+                    data-duration-kind="focus"
+                  >
+                    Focus
+                    <input
+                      id="timer-focus-minutes"
+                      name="focusMinutes"
+                      type="number"
+                      min="1"
+                      max="120"
+                      step="1"
+                      value="25"
+                      required
+                      aria-label="Focus minutes"
+                    />
+                  </label>
+                  <label
+                    class="timer-duration-field"
+                    data-duration-kind="short-break"
+                  >
+                    Short break
+                    <input
+                      id="timer-short-break-minutes"
+                      name="shortBreak"
+                      type="number"
+                      min="1"
+                      max="30"
+                      step="1"
+                      value="5"
+                      required
+                      aria-label="Short break minutes"
+                    />
+                  </label>
+                  <label
+                    class="timer-duration-field"
+                    data-duration-kind="long-break"
+                  >
+                    Long break
+                    <input
+                      id="timer-long-break-minutes"
+                      name="longBreak"
+                      type="number"
+                      min="1"
+                      max="60"
+                      step="1"
+                      value="15"
+                      required
+                      aria-label="Long break minutes"
+                    />
+                  </label>
+                </div>
+                <div class="timer-settings-actions">
+                  <button
+                    type="button"
+                    class="timer-defaults-button"
+                    data-action="default-timer-durations"
+                  >
+                    Use defaults
+                  </button>
+                  <button
+                    type="submit"
+                    class="timer-save-button"
+                  >
+                    Save durations
+                  </button>
+                </div>
+              </fieldset>
+              <p
+                class="timer-settings-hint"
+                id="timer-settings-hint"
               >
-                <option value="15">15 min focus</option>
-                <option
-                  value="25"
-                  selected
-                >
-                  25 min focus
-                </option>
-                <option value="45">45 min focus</option>
-                <option value="60">60 min focus</option>
-              </select>
+                Changing the selected session’s length resets its timer.
+              </p>
+            </form>
+            <div class="focus-bottom">
+              <span id="timer-duration-summary">25 min focus</span>
               <span>
                 <span data-icon="leaf"></span>
                 <span id="focus-goal-label"></span>
